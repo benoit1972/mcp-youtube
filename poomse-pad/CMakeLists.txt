@@ -20,7 +20,7 @@ FetchContent_Declare(JUCE
 FetchContent_MakeAvailable(JUCE)
 
 if(APPLE)
-  set(PP_FORMATS AU Standalone)
+  set(PP_FORMATS AU VST3 Standalone)
 else()
   set(PP_FORMATS Standalone) # AU only exists on macOS; Standalone lets other OSes compile-check the code
 endif()

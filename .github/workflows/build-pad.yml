@@ -1,4 +1,4 @@
-name: Build Poomse Pad (Audio Unit)
+name: Build Poomse Pad (AU + VST3)
 
 on:
   push:
@@ -41,6 +41,9 @@ jobs:
           COMP="$(find build -name 'Poomse Pad.component' -maxdepth 6 | head -1)"
           echo "component: $COMP"
           ditto -c -k --keepParent "$COMP" "dist/PoomsePad-AU-macOS.zip"
+          VST="$(find build -name 'Poomse Pad.vst3' -maxdepth 6 | head -1)"
+          echo "vst3: $VST"
+          ditto -c -k --keepParent "$VST" "dist/PoomsePad-VST3-macOS.zip"
           cat > dist/INSTALL.txt <<'TXT'
           1. Dézippez PoomsePad-AU-macOS.zip : vous obtenez "Poomse Pad.component".
           2. Copiez-le dans /Library/Audio/Plug-Ins/Components/ (Finder > Aller > Aller au dossier...).
@@ -48,6 +51,11 @@ jobs:
              sudo xattr -dr com.apple.quarantine "/Library/Audio/Plug-Ins/Components/Poomse Pad.component"
           4. Relancez Ableton Live (Réglages > Plug-ins > Rescanner avec Option) : c'est un INSTRUMENT,
              dans Plug-ins > Audio Units > Benoit > Poomse Pad (piste MIDI).
+          ---- Format VST3 ----
+          Pour la version VST3 : dézippez PoomsePad-VST3-macOS.zip (vous obtenez "Poomse Pad.vst3"),
+          copiez-le dans /Library/Audio/Plug-Ins/VST3/ puis, dans le Terminal :
+             sudo xattr -dr com.apple.quarantine "/Library/Audio/Plug-Ins/VST3/Poomse Pad.vst3"
+          Dans Ableton Live : Réglages > Plug-ins > activer "Utiliser les dossiers système VST3", puis rescanner.
           TXT
 
       - name: Publish the zip into the repository (poomse-pad/release)
@@ -55,7 +63,7 @@ jobs:
         run: |
           git rm -rq --ignore-unmatch poomse-pad/release
           mkdir -p poomse-pad/release
-          cp poomse-pad/dist/PoomsePad-AU-macOS.zip poomse-pad/dist/INSTALL.txt poomse-pad/release/
+          cp poomse-pad/dist/PoomsePad-AU-macOS.zip poomse-pad/dist/PoomsePad-VST3-macOS.zip poomse-pad/dist/INSTALL.txt poomse-pad/release/
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add poomse-pad/release

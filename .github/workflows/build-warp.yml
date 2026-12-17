@@ -1,4 +1,4 @@
-name: Build Poomse Warp (Audio Unit)
+name: Build Poomse Warp (AU + VST3)
 
 on:
   push:
@@ -41,6 +41,9 @@ jobs:
           COMP="$(find build -name 'Poomse Warp.component' -maxdepth 6 | head -1)"
           echo "component: $COMP"
           ditto -c -k --keepParent "$COMP" "dist/PoomseWarp-AU-macOS.zip"
+          VST="$(find build -name 'Poomse Warp.vst3' -maxdepth 6 | head -1)"
+          echo "vst3: $VST"
+          ditto -c -k --keepParent "$VST" "dist/PoomseWarp-VST3-macOS.zip"
           cat > dist/INSTALL.txt <<'TXT'
           1. Dézippez PoomseWarp-AU-macOS.zip : vous obtenez "Poomse Warp.component".
           2. Copiez-le dans /Library/Audio/Plug-Ins/Components/ (Finder > Aller > Aller au dossier...).
@@ -48,6 +51,11 @@ jobs:
              sudo xattr -dr com.apple.quarantine "/Library/Audio/Plug-Ins/Components/Poomse Warp.component"
           4. Relancez Ableton Live (Réglages > Plug-ins > Rescanner avec Option) : c'est un INSTRUMENT,
              dans Plug-ins > Audio Units > Benoit > Poomse Warp (piste MIDI).
+          ---- Format VST3 ----
+          Pour la version VST3 : dézippez PoomseWarp-VST3-macOS.zip (vous obtenez "Poomse Warp.vst3"),
+          copiez-le dans /Library/Audio/Plug-Ins/VST3/ puis, dans le Terminal :
+             sudo xattr -dr com.apple.quarantine "/Library/Audio/Plug-Ins/VST3/Poomse Warp.vst3"
+          Dans Ableton Live : Réglages > Plug-ins > activer "Utiliser les dossiers système VST3", puis rescanner.
           TXT
 
       - name: Publish the zip into the repository (poomse-warp/release)
@@ -55,14 +63,14 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          mkdir -p /tmp/pub && cp poomse-warp/dist/PoomseWarp-AU-macOS.zip poomse-warp/dist/INSTALL.txt /tmp/pub/
+          mkdir -p /tmp/pub && cp poomse-warp/dist/PoomseWarp-AU-macOS.zip poomse-warp/dist/PoomseWarp-VST3-macOS.zip poomse-warp/dist/INSTALL.txt /tmp/pub/
           for i in 1 2 3 4 5; do
             # start again from the latest state of the branch each time: a zip is binary, there is nothing to merge
             git fetch origin "${GITHUB_REF_NAME}"
             git reset --hard "origin/${GITHUB_REF_NAME}"
             git rm -rq --ignore-unmatch poomse-warp/release
             mkdir -p poomse-warp/release
-            cp /tmp/pub/PoomseWarp-AU-macOS.zip /tmp/pub/INSTALL.txt poomse-warp/release/
+            cp /tmp/pub/PoomseWarp-AU-macOS.zip /tmp/pub/PoomseWarp-VST3-macOS.zip /tmp/pub/INSTALL.txt poomse-warp/release/
             git add poomse-warp/release
             git commit -m "Publish built Poomse Warp zip" || exit 0
             git push origin "HEAD:${GITHUB_REF_NAME}" && break

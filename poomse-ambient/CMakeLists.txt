@@ -20,7 +20,7 @@ FetchContent_Declare(JUCE
 FetchContent_MakeAvailable(JUCE)
 
 if(APPLE)
-  set(PA_FORMATS AU Standalone)
+  set(PA_FORMATS AU VST3 Standalone)
 else()
   set(PA_FORMATS Standalone)
 endif()

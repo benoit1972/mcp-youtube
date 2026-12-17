@@ -1,4 +1,4 @@
-name: Build Poomse Murmur (Audio Unit)
+name: Build Poomse Murmur (AU + VST3)
 
 on:
   push:
@@ -41,6 +41,9 @@ jobs:
           COMP="$(find build -name 'Poomse Murmur.component' -maxdepth 6 | head -1)"
           echo "component: $COMP"
           ditto -c -k --keepParent "$COMP" "dist/PoomseMurmur-AU-macOS.zip"
+          VST="$(find build -name 'Poomse Murmur.vst3' -maxdepth 6 | head -1)"
+          echo "vst3: $VST"
+          ditto -c -k --keepParent "$VST" "dist/PoomseMurmur-VST3-macOS.zip"
           cat > dist/INSTALL.txt <<'TXT'
           1. Dézippez PoomseMurmur-AU-macOS.zip : vous obtenez "Poomse Murmur.component".
           2. Copiez-le dans /Library/Audio/Plug-Ins/Components/ (Finder > Aller > Aller au dossier...).
@@ -48,6 +51,11 @@ jobs:
              sudo xattr -dr com.apple.quarantine "/Library/Audio/Plug-Ins/Components/Poomse Murmur.component"
           4. Relancez Ableton Live (Réglages > Plug-ins > Rescanner avec Option) : c'est un INSTRUMENT,
              dans Plug-ins > Audio Units > Benoit > Poomse Murmur (piste MIDI).
+          ---- Format VST3 ----
+          Pour la version VST3 : dézippez PoomseMurmur-VST3-macOS.zip (vous obtenez "Poomse Murmur.vst3"),
+          copiez-le dans /Library/Audio/Plug-Ins/VST3/ puis, dans le Terminal :
+             sudo xattr -dr com.apple.quarantine "/Library/Audio/Plug-Ins/VST3/Poomse Murmur.vst3"
+          Dans Ableton Live : Réglages > Plug-ins > activer "Utiliser les dossiers système VST3", puis rescanner.
           TXT
 
       - name: Publish the zip into the repository (poomse-murmur/release)
@@ -55,7 +63,7 @@ jobs:
         run: |
           git rm -rq --ignore-unmatch poomse-murmur/release
           mkdir -p poomse-murmur/release
-          cp poomse-murmur/dist/PoomseMurmur-AU-macOS.zip poomse-murmur/dist/INSTALL.txt poomse-murmur/release/
+          cp poomse-murmur/dist/PoomseMurmur-AU-macOS.zip poomse-murmur/dist/PoomseMurmur-VST3-macOS.zip poomse-murmur/dist/INSTALL.txt poomse-murmur/release/
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add poomse-murmur/release

@@ -1,4 +1,4 @@
-name: Build Poomse Phase (Audio Unit)
+name: Build Poomse Phase (AU + VST3)
 
 on:
   push:
@@ -41,6 +41,9 @@ jobs:
           COMP="$(find build -name 'Poomse Phase.component' -maxdepth 6 | head -1)"
           echo "component: $COMP"
           ditto -c -k --keepParent "$COMP" "dist/PoomsePhase-AU-macOS.zip"
+          VST="$(find build -name 'Poomse Phase.vst3' -maxdepth 6 | head -1)"
+          echo "vst3: $VST"
+          ditto -c -k --keepParent "$VST" "dist/PoomsePhase-VST3-macOS.zip"
           cat > dist/INSTALL.txt <<'TXT'
           1. Dézippez PoomsePhase-AU-macOS.zip : vous obtenez "Poomse Phase.component".
           2. Copiez-le dans /Library/Audio/Plug-Ins/Components/ (Finder > Aller > Aller au dossier...).
@@ -48,6 +51,11 @@ jobs:
              sudo xattr -dr com.apple.quarantine "/Library/Audio/Plug-Ins/Components/Poomse Phase.component"
           4. Relancez Ableton Live (Réglages > Plug-ins > Rescanner avec Option) : c'est un INSTRUMENT,
              dans Plug-ins > Audio Units > Benoit > Poomse Phase (piste MIDI).
+          ---- Format VST3 ----
+          Pour la version VST3 : dézippez PoomsePhase-VST3-macOS.zip (vous obtenez "Poomse Phase.vst3"),
+          copiez-le dans /Library/Audio/Plug-Ins/VST3/ puis, dans le Terminal :
+             sudo xattr -dr com.apple.quarantine "/Library/Audio/Plug-Ins/VST3/Poomse Phase.vst3"
+          Dans Ableton Live : Réglages > Plug-ins > activer "Utiliser les dossiers système VST3", puis rescanner.
           TXT
 
       - name: Publish the zip into the repository (poomse-phase/release)
@@ -55,14 +63,14 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          mkdir -p /tmp/pub && cp poomse-phase/dist/PoomsePhase-AU-macOS.zip poomse-phase/dist/INSTALL.txt /tmp/pub/
+          mkdir -p /tmp/pub && cp poomse-phase/dist/PoomsePhase-AU-macOS.zip poomse-phase/dist/PoomsePhase-VST3-macOS.zip poomse-phase/dist/INSTALL.txt /tmp/pub/
           for i in 1 2 3 4 5; do
             # start again from the latest state of the branch each time: a zip is binary, there is nothing to merge
             git fetch origin "${GITHUB_REF_NAME}"
             git reset --hard "origin/${GITHUB_REF_NAME}"
             git rm -rq --ignore-unmatch poomse-phase/release
             mkdir -p poomse-phase/release
-            cp /tmp/pub/PoomsePhase-AU-macOS.zip /tmp/pub/INSTALL.txt poomse-phase/release/
+            cp /tmp/pub/PoomsePhase-AU-macOS.zip /tmp/pub/PoomsePhase-VST3-macOS.zip /tmp/pub/INSTALL.txt poomse-phase/release/
             git add poomse-phase/release
             git commit -m "Publish built Poomse Phase zip" || exit 0
             git push origin "HEAD:${GITHUB_REF_NAME}" && break

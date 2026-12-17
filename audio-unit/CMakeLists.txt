@@ -20,7 +20,7 @@ FetchContent_Declare(JUCE
 FetchContent_MakeAvailable(JUCE)
 
 if(APPLE)
-  set(GG_FORMATS AU Standalone)
+  set(GG_FORMATS AU VST3 Standalone)
 else()
   set(GG_FORMATS Standalone) # AU only exists on macOS; Standalone lets other OSes compile-check the code
 endif()
