@@ -5,3 +5,8 @@
 3. Le plugin n'est pas signé par Apple : dans le Terminal, lancez
    xattr -dr com.apple.quarantine "$HOME/Library/Audio/Plug-Ins/Components/Poomse Glitch.component"
 4. Relancez Logic Pro / GarageBand (instrument : Audio Units > Benoit > Poomse Glitch).
+---- Format VST3 ----
+Pour la version VST3 : dézippez PoomseGlitch-VST3-macOS.zip (vous obtenez "Poomse Glitch.vst3"),
+copiez-le dans /Library/Audio/Plug-Ins/VST3/ puis, dans le Terminal :
+   sudo xattr -dr com.apple.quarantine "/Library/Audio/Plug-Ins/VST3/Poomse Glitch.vst3"
+Dans Ableton Live : Réglages > Plug-ins > activer "Utiliser les dossiers système VST3", puis rescanner.
