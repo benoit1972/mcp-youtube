@@ -4,3 +4,8 @@
    sudo xattr -dr com.apple.quarantine "/Library/Audio/Plug-Ins/Components/Poomse Phase.component"
 4. Relancez Ableton Live (Réglages > Plug-ins > Rescanner avec Option) : c'est un INSTRUMENT,
    dans Plug-ins > Audio Units > Benoit > Poomse Phase (piste MIDI).
+---- Format VST3 ----
+Pour la version VST3 : dézippez PoomsePhase-VST3-macOS.zip (vous obtenez "Poomse Phase.vst3"),
+copiez-le dans /Library/Audio/Plug-Ins/VST3/ puis, dans le Terminal :
+   sudo xattr -dr com.apple.quarantine "/Library/Audio/Plug-Ins/VST3/Poomse Phase.vst3"
+Dans Ableton Live : Réglages > Plug-ins > activer "Utiliser les dossiers système VST3", puis rescanner.
